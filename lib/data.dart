@@ -82,7 +82,10 @@ Future<void> start(int id, String old) => db((c) => c.runTx((s) async {
           {'id': id, 'at': DateTime.now().toIso8601String().substring(0, 19).replaceFirst('T', ' '), 'n': 'تغيير الحالة: $old ← $running'});
     }));
 
-Future<void> complete(int id, String work, String who) => db((c) => c.runTx((s) async {
+Future<void> complete(int id, String work, String who, List<int> added) => db((c) => c.runTx((s) async {
+      for (final w in added) {
+        await q(s, 'INSERT INTO task_assignments VALUES(@t,@w)', {'t': id, 'w': w});
+      }
       await q(s, 'INSERT INTO work_history(task_id,done_on,work,technicians,receipt,"full") VALUES(@id,@d,@w,@who,\'\',1)',
           {'id': id, 'd': iso(), 'w': work, 'who': who});
       await q(s, 'UPDATE maintenance_tasks SET status=@s WHERE id=@id', {'s': done, 'id': id});

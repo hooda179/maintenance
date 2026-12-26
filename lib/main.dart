@@ -164,7 +164,9 @@ class _HomeState extends State<Home> {
 
   void details(Rec t) {
     final work = TextEditingController();
-    showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) => Padding(
+    final who = <int>{};
+    String? error;
+    showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) => StatefulBuilder(builder: (c, set) => Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(c).bottom + 24),
           child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('${t['description']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -180,15 +182,27 @@ class _HomeState extends State<Home> {
                 OutlinedButton(onPressed: () { Navigator.pop(c); run(() => start(t['id'], t['status'])); }, child: const Text('بدء التنفيذ')),
               TextField(controller: work, decoration: const InputDecoration(labelText: 'ما تم تنفيذه')),
               const SizedBox(height: 8),
+              if ('${t['techs']}'.isEmpty) ...[
+                const Text('اختر الفني'),
+                Wrap(spacing: 6, children: [
+                  for (final p in techs)
+                    FilterChip(label: Text(p['name']), selected: who.contains(p['id']),
+                        onSelected: (on) => set(() => on ? who.add(p['id']) : who.remove(p['id']))),
+                ]),
+              ],
+              if (error != null) Text(error!, style: const TextStyle(color: red)),
               FilledButton(onPressed: () {
-                if (work.text.trim().isEmpty || '${t['techs']}'.isEmpty) return;
+                final names = '${t['techs']}'.isNotEmpty
+                    ? '${t['techs']}'
+                    : techs.where((p) => who.contains(p['id'])).map((p) => p['name']).join('، ');
+                if (work.text.trim().isEmpty) return set(() => error = 'اكتب ما تم تنفيذه');
+                if (names.isEmpty) return set(() => error = 'اختر فني واحد على الأقل');
                 Navigator.pop(c);
-                run(() => complete(t['id'], work.text.trim(), t['techs']));
+                run(() => complete(t['id'], work.text.trim(), names, who.toList()));
               }, child: const Text('إكمال المهمة')),
-              if ('${t['techs']}'.isEmpty) const Text('حدد فني للمهمة من برنامج الكمبيوتر قبل الإكمال'),
             ],
           ])),
-        ));
+        )));
   }
 
   Future<void> addWithPhoto() async {
