@@ -4,7 +4,8 @@ import 'package:image_picker/image_picker.dart';
 
 /// شاشة تصوير مثل واتساب: زر التقاط في المنتصف وزر المعرض بالأسفل.
 class CameraScreen extends StatefulWidget {
-  const CameraScreen({super.key});
+  const CameraScreen({super.key, this.title = 'صورة قبل الصيانة'});
+  final String title;
   @override
   State<CameraScreen> createState() => _CameraScreenState();
 }
@@ -54,7 +55,7 @@ class _CameraScreenState extends State<CameraScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(backgroundColor: Colors.black, leading: const CloseButton(), title: const Text('صورة قبل الصيانة')),
+        appBar: AppBar(backgroundColor: Colors.black, leading: const CloseButton(), title: Text(widget.title)),
         body: SafeArea(
           child: Column(children: [
             Expanded(child: Center(child: camera != null

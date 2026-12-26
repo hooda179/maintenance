@@ -41,7 +41,7 @@ Future<void> load() => db((c) async {
       for (final t in tasks) {
         t['techs'] = who.where((w) => w['task_id'] == t['id']).map((w) => w['name']).join('، ');
       }
-      history = await q(c, 'SELECT h.done_on,h.task_id FROM work_history h JOIN maintenance_tasks t ON t.id=h.task_id WHERE t.deleted=0');
+      history = await q(c, 'SELECT h.done_on,h.task_id,h.work,h.technicians FROM work_history h JOIN maintenance_tasks t ON t.id=h.task_id WHERE t.deleted=0');
       reports = await q(c, 'SELECT title,body,start FROM reports ORDER BY start DESC LIMIT 5');
     });
 
@@ -69,6 +69,11 @@ Future<String> uploadPhoto(XFile photo) async {
       .timeout(const Duration(seconds: 60));
   if (r.statusCode != 200) throw Exception('upload ${r.statusCode}');
   return r.body;
+}
+
+Future<void> saveAfterPhoto(int id, XFile photo) async {
+  final url = await uploadPhoto(photo);
+  await db((c) => q(c, 'UPDATE maintenance_tasks SET photo_after_url=@u WHERE id=@id', {'u': url, 'id': id}));
 }
 
 Future<void> start(int id, String old) => db((c) => c.runTx((s) async {

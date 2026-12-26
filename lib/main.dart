@@ -141,16 +141,40 @@ class _HomeState extends State<Home> {
         color: Color.alphaBlend(c.withOpacity(.08), card), tap: () => details(t));
   }
 
+  Widget shot(String label, Object? url) => url == null
+      ? const SizedBox()
+      : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(label, style: const TextStyle(fontWeight: FontWeight.bold))),
+          SizedBox(height: 220, child: InteractiveViewer(child: Image.network('$url',
+              errorBuilder: (_, __, ___) => const Center(child: Text('تعذر تحميل الصورة'))))),
+        ]);
+
+  List<Widget> doneInfo(Rec t) => [
+        Text('تاريخ التسجيل: ${t['created']}\nتاريخ الاستحقاق: ${t['due']}\nالمسؤول: ${t['techs']}'),
+        for (final h in history.where((h) => h['task_id'] == t['id']))
+          Text('تم الإنجاز: ${h['done_on']}\nما تم تنفيذه: ${h['work']}\nالمنفذون: ${h['technicians']}'),
+      ];
+
+  Future<void> addAfterPhoto(int id) async {
+    if ((prefs.getString('worker') ?? '').isEmpty) return settings();
+    final photo = await Navigator.push<XFile>(context,
+        MaterialPageRoute(builder: (_) => const CameraScreen(title: 'صورة بعد الصيانة')));
+    if (photo != null && mounted) await run(() => saveAfterPhoto(id, photo));
+  }
+
   void details(Rec t) {
     final work = TextEditingController();
     showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) => Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(c).bottom + 24),
-          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Text('${t['description']}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             Text('${t['line']} - ${t['equipment']}\n${t['type']} • ${t['priority']} • ${stateName(t)}\n${t['notes'] ?? ''}'),
-            if (t['photo_url'] != null)
-              SizedBox(height: 220, child: InteractiveViewer(child: Image.network('${t['photo_url']}',
-                  errorBuilder: (_, __, ___) => const Center(child: Text('تعذر تحميل الصورة'))))),
+            if (t['status'] == done) ...doneInfo(t),
+            shot('قبل الصيانة', t['photo_url']),
+            shot('بعد الصيانة', t['photo_after_url']),
+            OutlinedButton.icon(icon: const Icon(Icons.photo_camera),
+                label: Text(t['photo_after_url'] == null ? 'صورة بعد الصيانة' : 'تغيير صورة بعد الصيانة'),
+                onPressed: () { Navigator.pop(c); addAfterPhoto(t['id']); }),
             if (t['status'] != done) ...[
               if (t['status'] == waiting)
                 OutlinedButton(onPressed: () { Navigator.pop(c); run(() => start(t['id'], t['status'])); }, child: const Text('بدء التنفيذ')),
@@ -163,7 +187,7 @@ class _HomeState extends State<Home> {
               }, child: const Text('إكمال المهمة')),
               if ('${t['techs']}'.isEmpty) const Text('حدد فني للمهمة من برنامج الكمبيوتر قبل الإكمال'),
             ],
-          ]),
+          ])),
         ));
   }
 
