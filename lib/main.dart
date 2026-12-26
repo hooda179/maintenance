@@ -12,6 +12,15 @@ const bg = Color(0xff06122b), card = Color(0xff0d1d3f), blue = Color(0xff1677ff)
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   prefs = await SharedPreferences.getInstance();
+  // قيم افتراضية عشان ماتتكتبش كل مرة
+  const defaults = {
+    'url': 'postgresql://postgres.jjlnxlygrunslixqlcqx:01277659141Mm@aws-1-eu-west-1.pooler.supabase.com:5432/postgres',
+    'worker': 'https://maintenance.hooda-179.workers.dev',
+    'token': '01277659141Mm',
+  };
+  for (final e in defaults.entries) {
+    if ((prefs.getString(e.key) ?? '').isEmpty) await prefs.setString(e.key, e.value);
+  }
   runApp(MaterialApp(
     debugShowCheckedModeBanner: false,
     locale: const Locale('ar'),
