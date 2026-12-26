@@ -23,9 +23,9 @@ Future<void> main() async {
   ));
 }
 
-Color stateColor(Row t) => isLate(t) ? red : t['status'] == done ? green : t['status'] == running ? blue : amber;
-String stateName(Row t) => isLate(t) ? 'متأخرة' : '${t['status']}';
-String picture(Row t) {
+Color stateColor(Rec t) => isLate(t) ? red : t['status'] == done ? green : t['status'] == running ? blue : amber;
+String stateName(Rec t) => isLate(t) ? 'متأخرة' : '${t['status']}';
+String picture(Rec t) {
   final e = '${t['equipment']} ${t['description']}';
   final n = e.contains('رول') ? 'roller' : e.contains('جير') ? 'gear' : e.contains('موتور') || e.contains('محرك') ? 'motor' : 'belt';
   return 'assets/$n.jpg';
@@ -121,7 +121,7 @@ class _HomeState extends State<Home> {
     run(load);
   }
 
-  Widget order(Row t) {
+  Widget order(Rec t) {
     final c = stateColor(t);
     return box(
         Row(children: [
@@ -141,7 +141,7 @@ class _HomeState extends State<Home> {
         color: Color.alphaBlend(c.withOpacity(.08), card), tap: () => details(t));
   }
 
-  void details(Row t) {
+  void details(Rec t) {
     final work = TextEditingController();
     showModalBottomSheet(context: context, isScrollControlled: true, builder: (c) => Padding(
           padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.viewInsetsOf(c).bottom + 24),
@@ -238,7 +238,7 @@ class _HomeState extends State<Home> {
       child: TextField(key: ValueKey('$tab'), onChanged: (v) => setState(() => search = v),
           decoration: InputDecoration(hintText: hint, prefixIcon: const Icon(Icons.search), filled: true, fillColor: card,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)))));
-  bool matches(Row t) => '${t['description']} ${t['equipment']} ${t['line']} ${t['techs']}'.contains(search);
+  bool matches(Rec t) => '${t['description']} ${t['equipment']} ${t['line']} ${t['techs']}'.contains(search);
 
   List<Widget> homePage() => [
         Row(children: [

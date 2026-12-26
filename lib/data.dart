@@ -6,13 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 const waiting = 'قيد الانتظار', running = 'جاري التنفيذ', done = 'تم الإنجاز';
 const priorities = ['عاجلة جدًا', 'مرتفعة', 'متوسطة', 'منخفضة'];
 const types = ['وقائي', 'تصحيحي', 'تحسين', 'أعمال أخرى'];
-typedef Row = Map<String, dynamic>;
+typedef Rec = Map<String, dynamic>;
 
 late SharedPreferences prefs;
-List<Row> tasks = [], lines = [], techs = [], history = [], reports = [];
+List<Rec> tasks = [], lines = [], techs = [], history = [], reports = [];
 
 String iso([int days = 0]) => DateTime.now().add(Duration(days: days)).toIso8601String().substring(0, 10);
-bool isLate(Row t) => t['status'] != done && '${t['due']}'.compareTo(iso()) < 0;
+bool isLate(Rec t) => t['status'] != done && '${t['due']}'.compareTo(iso()) < 0;
 
 Future<T> db<T>(Future<T> Function(Connection c) job) async {
   final u = Uri.parse(prefs.getString('url') ?? '');
@@ -30,7 +30,7 @@ Future<T> db<T>(Future<T> Function(Connection c) job) async {
   }
 }
 
-Future<List<Row>> q(Session s, String sql, [Row? p]) async =>
+Future<List<Rec>> q(Session s, String sql, [Rec? p]) async =>
     (await s.execute(Sql.named(sql), parameters: p)).map((r) => r.toColumnMap()).toList();
 
 Future<void> load() => db((c) async {
@@ -45,7 +45,7 @@ Future<void> load() => db((c) async {
       reports = await q(c, 'SELECT title,body,start FROM reports ORDER BY start DESC LIMIT 5');
     });
 
-Future<void> addTask(Row data, List<int> who) => db((c) => c.runTx((s) async {
+Future<void> addTask(Rec data, List<int> who) => db((c) => c.runTx((s) async {
       final id = (await q(s,
               'INSERT INTO maintenance_tasks(created,line_id,equipment,description,type,priority,due,status,notes,photo_url) '
               'VALUES(@created,@line,@equipment,@description,@type,@priority,@due,@status,\'\',@photo) RETURNING id',
