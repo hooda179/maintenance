@@ -1,0 +1,15 @@
+name: maintenance_mobile
+publish_to: none
+version: 1.0.0+1
+environment: {sdk: ">=3.4.0 <4.0.0"}
+dependencies:
+  flutter: {sdk: flutter}
+  flutter_localizations: {sdk: flutter}
+  postgres: ^3.4.0
+  shared_preferences: ^2.3.0
+  camera: ^0.11.0
+  image_picker: ^1.1.2
+  http: ^1.2.0
+flutter:
+  uses-material-design: true
+  assets: [assets/]
