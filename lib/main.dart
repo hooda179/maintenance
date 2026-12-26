@@ -288,7 +288,7 @@ class _HomeState extends State<Home> {
   }
 
   List<Widget> recordsPage() {
-    final list = tasks.reversed.where((t) =>
+    final list = tasks.where((t) =>
         (kind == 0 || (kind == 1 ? t['type'] == types[0] : t['type'] == types[1])) &&
         (line == 0 || t['line_id'] == line) && matches(t)).toList();
     return [
@@ -310,7 +310,8 @@ class _HomeState extends State<Home> {
     final first = (month.weekday + 1) % 7; // الأسبوع يبدأ السبت
     final length = DateTime(month.year, month.month + 1, 0).day;
     String key(int d) => DateTime(month.year, month.month, d).toIso8601String().substring(0, 10);
-    final list = tasks.where((t) => day != null ? t['due'] == day : t['status'] != done && '${t['due']}'.compareTo(iso()) >= 0).take(20);
+    final list = tasks.where((t) => day != null ? t['due'] == day : t['status'] != done && '${t['due']}'.compareTo(iso()) >= 0).toList()
+      ..sort((a, b) => '${a['due']}'.compareTo('${b['due']}'));
     return [
       box(Column(children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
@@ -339,8 +340,8 @@ class _HomeState extends State<Home> {
       ])),
       Text(day == null ? 'المهام القادمة' : 'مهام $day', style: const TextStyle(fontSize: 18)),
       const SizedBox(height: 8),
-      ...list.map(order),
-      addButton('إضافة مهمة جديدة'),
+      ...list.take(20).map(order),
+      addButton('إضافة مهمة جديدة', addWithPhoto),
     ];
   }
 

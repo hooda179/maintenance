@@ -37,7 +37,7 @@ Future<void> load() => db((c) async {
       lines = await q(c, 'SELECT id,name FROM production_lines WHERE active=1 ORDER BY id');
       techs = await q(c, 'SELECT id,name FROM technicians WHERE active=1 ORDER BY id');
       final who = await q(c, 'SELECT a.task_id,p.name FROM task_assignments a JOIN technicians p ON p.id=a.technician_id');
-      tasks = await q(c, 'SELECT t.*,l.name AS line FROM maintenance_tasks t JOIN production_lines l ON l.id=t.line_id WHERE t.deleted=0 ORDER BY t.due,t.id');
+      tasks = await q(c, 'SELECT t.*,l.name AS line FROM maintenance_tasks t JOIN production_lines l ON l.id=t.line_id WHERE t.deleted=0 ORDER BY t.id DESC');
       for (final t in tasks) {
         t['techs'] = who.where((w) => w['task_id'] == t['id']).map((w) => w['name']).join('، ');
       }
